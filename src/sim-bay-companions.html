@@ -1,0 +1,706 @@
+<title>Sim Bay Companions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700&display=swap">
+<style>
+/* Layout: headline and controls in one column, the model room large beside it, its screen close-up below. */
+:root{
+  --bg:#e9e6df; --bg2:#f6f4ef; --card:#fbfaf7; --ink:#1c2340; --soft:#575d76; --line:#d5d0c5;
+  --accent:#3355e0; --accent-ink:#ffffff; --shadow:0 18px 40px -22px rgba(28,35,64,.45);
+  --head:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#151a2e; --bg2:#222942; --card:#222942; --ink:#eef0f8; --soft:#adb3cc; --line:#353d5c;
+  --accent:#8ea4ff; --accent-ink:#10152a; --shadow:0 18px 40px -22px #000; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151a2e; --bg2:#222942; --card:#222942; --ink:#eef0f8; --soft:#adb3cc; --line:#353d5c;
+  --accent:#8ea4ff; --accent-ink:#10152a; --shadow:0 18px 40px -22px #000; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:radial-gradient(120% 80% at 70% 20%,var(--bg2),var(--bg) 70%) var(--bg);color:var(--ink);font:400 17px/1.55 var(--body)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{font:600 1.1rem var(--head);display:flex;align-items:center;gap:9px}
+.brand i{width:14px;height:14px;border-radius:50%;background:var(--accent)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-areas:"copy room" "card room";gap:18px 28px;align-items:start}
+.copy{grid-area:copy;display:grid;gap:16px;padding-top:24px}
+h1{font:600 clamp(2.2rem,4.4vw,3.5rem)/1.05 var(--head);margin:0;text-wrap:balance}
+p{margin:0;max-width:52ch}
+.copy p{color:var(--soft);font-size:1.1rem}
+button{font:700 1rem var(--body);cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.play{justify-self:start;background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:13px 28px;box-shadow:var(--shadow)}
+.play:disabled{opacity:.6;cursor:default}
+.said{font-size:.95rem;min-height:1.5em}
+.room{grid-area:room;min-width:0;display:grid;gap:12px}
+.stage{position:relative;width:100%;aspect-ratio:1.34;touch-action:pan-y}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.tag{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:var(--bg2);border-radius:999px;padding:5px 13px;font:600 .95rem var(--head);white-space:nowrap;pointer-events:none}
+.tag::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:var(--ink);transform:translateX(-50%) rotate(45deg)}
+.fail{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 15px}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg2);border-color:var(--ink)}
+.card{grid-area:card;background:var(--card);border-radius:22px;padding:20px;display:grid;gap:10px;box-shadow:var(--shadow)}
+.card h2{font:600 1.5rem/1.15 var(--head);margin:0}
+.card .need{color:var(--soft);font-size:.95rem}
+.card canvas{width:100%;max-height:200px;object-fit:contain;border-radius:12px}
+@media (max-width:860px){
+  .hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "room" "card"}
+  .copy{padding-top:6px}
+  .stage{aspect-ratio:1.08}
+}
+
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:12}
+.band{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{padding-block:16px 8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:8px}
+.tabs button{background:none;border:0;border-radius:999px;color:var(--soft);padding:8px 14px;white-space:nowrap;font:600 1.02rem var(--head)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg2)}
+.view{display:grid;gap:56px;padding-block:8px 48px}
+h2{font:600 clamp(1.7rem,3.4vw,2.4rem)/1.1 var(--head);margin:0;text-wrap:balance}
+h3{font:600 1.2rem/1.2 var(--head);margin:0}
+.lede{color:var(--soft);font-size:1.1rem}
+.block{display:grid;gap:18px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;counter-reset:s}
+.steps li{counter-increment:s;background:var(--card);border-radius:22px;padding:18px;display:grid;gap:6px;align-content:start;border:3px solid transparent;transition:border-color .25s,transform .25s}
+.steps li::before{content:counter(s);width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg2);display:grid;place-content:center;font:600 1.15rem var(--head)}
+.steps li.lit{border-color:var(--accent);transform:translateY(-4px)}
+.steps span,.tile span{color:var(--soft);font-size:.97rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}
+.tile{background:var(--card);border-radius:22px;padding:20px;display:grid;gap:8px;align-content:start}
+.tile em{font-style:normal;font-weight:700;font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.pill{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:10px 18px}
+.pill.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 40px;align-items:center;scroll-margin-top:80px}
+.tool:nth-of-type(even) .pic{order:2}
+.pic{background:var(--card);border-radius:28px;padding:22px;box-shadow:var(--shadow);display:grid;place-items:center;min-width:0}
+.pic canvas{max-width:100%;max-height:340px;width:auto;height:auto;border-radius:14px}
+.words{display:grid;gap:14px;min-width:0}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px}
+dt{font-weight:700}
+dd{margin:0;color:var(--soft)}
+@media (max-width:760px){.tool{grid-template-columns:minmax(0,1fr)}.tool:nth-of-type(even) .pic{order:0}}
+.setup{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+@media (max-width:760px){.setup{grid-template-columns:minmax(0,1fr)}}
+.gear{display:grid;gap:8px;border:0;margin:0;padding:0;min-width:0}
+.gear legend{font:600 1.2rem var(--head);padding:0;margin-bottom:10px}
+.gear label{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid transparent;border-radius:16px;padding:12px 14px;cursor:pointer}
+.gear label:has(input:checked){border-color:var(--accent)}
+.gear input{width:20px;height:20px;margin-top:3px;accent-color:var(--accent);flex:none}
+.gear small{display:block;color:var(--soft)}
+.results{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+.results li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;background:var(--card);border-radius:16px;padding:12px 16px;align-items:center}
+.results li small{grid-column:1/-1;color:var(--soft)}
+.badge{font-weight:700;font-size:.85rem;border-radius:999px;padding:3px 12px;background:var(--accent);color:var(--accent-ink)}
+.results li.no .badge{background:none;border:1px solid var(--line);color:var(--soft)}
+.ask{background:var(--card);border-radius:22px;padding:20px;display:grid;gap:12px;box-shadow:var(--shadow)}
+.ask textarea{width:100%;min-height:120px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--ink);padding:12px;font:400 .98rem/1.5 var(--body)}
+.tile ul{margin:0;padding-left:18px;color:var(--soft);display:grid;gap:6px}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:.9rem}
+footer .band{padding-block:18px 28px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:440px){.copy .acts{gap:6px}.copy .acts button{padding:10px 12px;font-size:.86rem}.tabs{gap:2px}.tabs button{padding:7px 10px;font-size:.94rem}.tag{font-size:.74rem;padding:2px 9px}}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.second{background:var(--card);color:var(--ink);border:2px solid var(--accent);border-radius:999px;padding:11px 22px}
+.second:disabled{opacity:.6;cursor:default}
+.card canvas.touch{max-height:290px}
+canvas.touch{touch-action:none;cursor:crosshair}
+.try{display:grid;gap:12px;justify-items:center;text-align:center;min-width:0}
+.try small{color:var(--soft)}
+.why{grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
+.why .tile{border-top:5px solid var(--accent)}
+.why span{font-size:1rem}
+.tool .lede{color:var(--ink);font:600 1.3rem/1.3 var(--head)}
+</style>
+
+<header><div class="band top"><div class="brand"><i></i>Sim Bay Companions</div></div></header>
+<nav><div class="band tabs" role="tablist" aria-label="Sections">
+  <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+  <button role="tab" data-tab="tools" aria-selected="false">The tools</button>
+  <button role="tab" data-tab="your-setup" aria-selected="false">Your setup</button>
+  <button role="tab" data-tab="join" aria-selected="false">Join in</button>
+</div></nav>
+<div class="wrap">
+  <section class="view" id="v-overview">
+  <div class="hero">
+    <div class="copy">
+      <h1>Your whole sim room, in sync</h1>
+      <p>Live TV, floor projection, tablet remote and scoreboard for GSPro, free and built to work together. No OBS or GameGlass needed. Tap anything in the room to see it.</p>
+      <div class="acts"><button class="play" id="play">Hit a shot</button><button class="second" id="aimdemo">Aim by touch</button><button class="second" id="hazdemo">Find the water</button></div>
+      <p class="said" id="said" aria-live="polite">Watch the TV while the ball is in the air.</p>
+    </div>
+    <div class="room">
+      <div class="stage" id="stage"><div class="tag" id="tag" hidden></div></div>
+      <div class="chips" id="chips" aria-label="Things in the room"></div>
+    </div>
+    <div class="card" aria-live="polite">
+      <h2 id="c-title"></h2>
+      <canvas id="close" aria-label="Close-up of the selected screen"></canvas>
+      <p id="c-text"></p>
+      <p class="need" id="c-need"></p>
+    </div>
+  </div>
+
+    <div class="block">
+      <h2>Why it's different</h2>
+      <div class="tiles why">
+        <div class="tile"><h3>It's free</h3><span>Free and open source. No license key and no subscription.</span></div>
+        <div class="tile"><h3>One setup, not a stack of apps</h3><span>The live picture, controls, floor and scores share the same round. No OBS for the TV and no GameGlass for the buttons.</span></div>
+        <div class="tile"><h3>Touch the map, skip the trackpad</h3><span>Your tablet shows GSPro's course map live. Touch where you want to aim.</span></div>
+        <div class="tile"><h3>Screens that follow your game</h3><span>Find the water and your tablet shows your relief options and their stroke cost, then goes back to the map.</span></div>
+        <div class="tile"><h3>Yours to build on</h3><span>An extensible API shares live round data, so your own overlay, league tracker or side game can plug in.</span></div>
+      </div>
+    </div>
+    <div class="block">
+      <h2>What happens when you hit a shot</h2>
+      <ol class="steps" id="steps">
+        <li><h3>You swing</h3><span>Your launch monitor and GSPro work as they do today.</span></li>
+        <li><h3>The TV is live</h3><span>It shows the ball in the air at the same moment as GSPro.</span></li>
+        <li><h3>The ball stops</h3><span>The sim PC notes the result and works out the score and whose turn it is.</span></li>
+        <li><h3>The rest follows</h3><span>Floor and scoreboard update over your home network.</span></li>
+      </ol>
+    </div>
+    <div class="block">
+      <h2>Start small, add what you like</h2>
+      <p class="lede">Begin with the scoreboard. Switch on the rest one at a time.</p>
+      <div class="tiles">
+        <div class="tile"><h3>Scoreboard</h3><span>Scores, stats and club details on any screen.</span><em>Nothing extra to start</em></div>
+        <div class="tile"><h3>Live TV picture</h3><span>GSPro on a second TV.</span><em>Graphics card and a free tool</em></div>
+        <div class="tile"><h3>Floor projection</h3><span>Distance, lie, slope and wind at your feet.</span><em>A projector</em></div>
+        <div class="tile"><h3>Tablet remote</h3><span>Touch the map to aim. Hazard screens appear by themselves.</span><em>A tablet</em></div>
+        <div class="tile"><h3>Extensible API</h3><span>Build your own add-ons on live round data.</span><em>Included</em></div>
+      </div>
+      <div class="row"><button class="pill main" data-go="your-setup">Check your setup</button><button class="pill" data-go="tools">See each tool</button></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-tools" hidden>
+    <div class="block"><h2>Four screens and an API</h2><p class="lede">Each works from the same record of your round.</p>
+      <div class="row" id="jumps"></div></div>
+<article class="tool" id="t-score"><div class="pic"><canvas data-shot="score" role="img" aria-label="Example phone scoreboard"></canvas></div><div class="words"><h2>Scoreboard</h2><p class="lede">Every score, skin and bragging right.</p><dl><dt>You see</dt><dd>Live scores, skins, greens and fairways hit, closest to the pin, longest drive, past rounds, and a shot list with club, club speed and path.</dd><dt>Play night</dt><dd>Friends check the standings from the sofa. Stableford and Nassau are there for match games.</dd><dt>You need</dt><dd>Just the sim PC and your home Wi-Fi. Add a compatible launch monitor and two free programs for club details.</dd></dl></div></article>
+<article class="tool" id="t-tv"><div class="pic"><canvas data-shot="tv" role="img" aria-label="Example TV picture with scores"></canvas></div><div class="words"><h2>Live TV picture</h2><p class="lede">Watch every shot as it happens.</p><dl><dt>You see</dt><dd>GSPro's picture, live, with its own wind, lie and club panels. A 4:3 sim gets the scores beside it; a widescreen picture fills the TV, with the scores one tap away.</dd><dt>Play night</dt><dd>The people waiting watch the ball fly without crowding the hitting area.</dd><dt>You need</dt><dd>A TV with a browser or casting, a recent graphics card and ffmpeg, a free video tool.</dd></dl></div></article>
+<article class="tool" id="t-floor"><div class="pic"><canvas data-shot="floor" role="img" aria-label="Example floor projection"></canvas></div><div class="words"><h2>Floor projection</h2><p class="lede">Everything for your shot, at your feet.</p><dl><dt>You see</dt><dd>Hole, par and length, who is hitting and their score, shot number, distance and height to the pin, lie, slope, wind and who is up next. Practice guides around the ball are optional.</dd><dt>Play night</dt><dd>Read the whole shot while you set up, without looking up at a menu.</dd><dt>You need</dt><dd>A projector aimed at the floor, connected or cast, and a quick alignment. A short calibration adds slope and wind.</dd></dl></div></article>
+<article class="tool" id="t-remote"><div class="pic"><div class="try"><canvas data-shot="remote" role="img" aria-label="Example tablet remote: drag on the course map to aim"></canvas><div class="acts"><button class="second" type="button" data-demo>Play the touch demo</button><button class="second" type="button" data-haz>Find the water</button></div><small>Or drag on the map yourself.</small></div></div><div class="words"><h2>Tablet remote</h2><p class="lede">Your sim in your hand.</p><dl><dt>You see</dt><dd>A live course map, distance and lie, aim and view buttons, club up and down, a rangefinder, mulligan, scores and floor settings.</dd><dt>Smart screens</dt><dd>When GSPro asks where to play from after a hazard, the tablet switches to a relief screen by itself: a big button for each option with its stroke cost, the map, Confirm and Back. Then it returns to where you were.</dd><dt>Play night</dt><dd>Drag on the map to aim from beside the mat instead of walking to the keyboard.</dd><dt>You need</dt><dd>A tablet. It was built on an iPad, and a quick check lines up the map.</dd></dl></div></article>
+<article class="tool" id="t-api"><div class="pic"><canvas data-shot="api" role="img" aria-label="Example of the live round data the API returns"></canvas></div><div class="words"><h2>Extensible API</h2><p class="lede">Build what's next.</p><dl><dt>You get</dt><dd>The shot about to be played, rounds, shots, scorecards, skins and stats, pace of play, whose turn it is and a live event stream.</dd><dt>Ideas</dt><dd>Your own overlay, league tracker, sim lights or side game. The scoreboard, floor and remote are built on it.</dd><dt>You need</dt><dd>It comes with the basic setup. Allow your page in one setting and point your AI assistant at the reference.</dd></dl></div></article>
+    <div class="row"><button class="pill main" data-go="your-setup">Check your setup</button></div>
+  </section>
+
+  <section class="view" id="v-your-setup" hidden>
+    <div class="block"><h2>Will it work in your room?</h2><p class="lede">Tick what you have. Then copy the request at the bottom and give it to an AI assistant, which sets things up with you.</p></div>
+    <div class="setup">
+      <fieldset class="gear" id="gear"><legend>Your gear</legend></fieldset>
+      <div class="block"><h3>What you can add</h3><ul class="results" id="results" aria-live="polite"></ul></div>
+    </div>
+    <div class="ask">
+      <h3>Your request</h3>
+      <p>Download the tools, point your AI assistant (Claude Code or similar) at the folder, and paste this.</p>
+      <textarea id="request" readonly aria-label="Request to paste to your AI assistant"></textarea>
+      <div class="row"><button class="pill main" id="copy">Copy request</button><span id="copied" aria-live="polite"></span></div>
+      <p class="lede">Download link coming soon.</p>
+    </div>
+  </section>
+
+  <section class="view" id="v-join" hidden>
+    <div class="block"><h2>Join in</h2><p class="lede">Try it in your room and share what you find.</p></div>
+    <ol class="steps">
+      <li><h3>Try the basics</h3><span>Set up the scoreboard first and play a round, even with the mouse.</span></li>
+      <li><h3>Add one thing</h3><span>Switch on the next screen and enjoy it for a round.</span></li>
+      <li><h3>Tell us how it went</h3><span>Share your GSPro version, launch monitor, graphics card and screen sizes, and how you use it.</span></li>
+      <li><h3>Share a fix</h3><span>If your assistant solved something for your room, send it back so the next person gets it.</span></li>
+    </ol>
+    <div class="tiles">
+      <div class="tile"><h3>Proven on a real sim</h3><ul>
+        <li>Used for regular play and league nights</li>
+        <li>GSPro 4 with a Uneekor EYE MINI and NVIDIA graphics</li>
+        <li>Also played on a single-screen PC with a mouse</li></ul></div>
+      <div class="tile"><h3>At home on your network</h3><ul>
+        <li>Open the pages on any device on your home Wi-Fi</li>
+        <li>Built for a private home network, so keep it there</li></ul></div>
+      <div class="tile"><h3>Yours to keep</h3><ul>
+        <li>Rounds are saved on your own sim PC</li>
+        <li>GSPro's own files are only read, never changed</li></ul></div>
+    </div>
+    <div class="tile"><h3>Where to share</h3><span>Project link coming soon.</span></div>
+  </section>
+</div>
+<footer><div class="band">Players and figures are examples. An independent project, not affiliated with or endorsed by GSPro, Uneekor or SGT.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var $ = function(id){ return document.getElementById(id); };
+var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+var FONT = '"Fredoka","Trebuchet MS",sans-serif';
+
+/* ---------- the screens, drawn once and shown both in the room and close up ---------- */
+var after = false, flight = null, haz = null;
+var CARDS = [["Lateral drop","+1"],["Flag line","+1"],["Rehit","+1"],["Mulligan","FREE"]];
+/* where the tablet's map is aimed, and the finger while it is touching */
+var MAP = {x:24, y:88, w:250, h:328}, HOME = {x:150, y:128}, aim = {x:150, y:128, on:false}, finger = null;
+function cv(w,h){ var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+function rr(g,x,y,w,h,r,fill){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); g.fillStyle = fill; g.fill(); }
+function txt(g,s,x,y,size,color,align){ g.font = "600 "+size+"px "+FONT; g.fillStyle = color || "#fff"; g.textAlign = align || "left"; g.fillText(s,x,y); }
+function course(g,x,y,w,h){
+  g.save(); g.beginPath(); g.rect(x,y,w,h); g.clip(); g.translate(x,y); g.scale(w/800,h/520);
+  var sky = g.createLinearGradient(0,0,0,300); sky.addColorStop(0,"#7cbcf0"); sky.addColorStop(1,"#d8f0fb"); g.fillStyle = sky; g.fillRect(0,0,800,520);
+  g.fillStyle = "#4f9d5b"; g.beginPath(); g.moveTo(0,250); g.quadraticCurveTo(160,180,330,245); g.quadraticCurveTo(540,190,800,235); g.lineTo(800,520); g.lineTo(0,520); g.fill();
+  g.fillStyle = "#74c46c"; g.beginPath(); g.moveTo(300,520); g.bezierCurveTo(180,420,560,360,400,300); g.bezierCurveTo(350,275,430,262,470,265); g.bezierCurveTo(560,300,440,300,540,350); g.bezierCurveTo(700,430,610,470,600,520); g.fill();
+  g.fillStyle = "#96dd86"; g.beginPath(); g.ellipse(455,262,100,24,0,0,7); g.fill();
+  g.fillStyle = "#e9d9a6"; g.beginPath(); g.ellipse(330,268,38,12,0,0,7); g.fill();
+  g.strokeStyle = "#fff"; g.lineWidth = 6; g.beginPath(); g.moveTo(475,262); g.lineTo(475,165); g.stroke();
+  g.fillStyle = "#ef5a4c"; g.beginPath(); g.moveTo(478,165); g.lineTo(528,182); g.lineTo(478,200); g.fill();
+  if (haz) {
+    g.fillStyle = "#3d8fd6"; g.beginPath(); g.ellipse(235,345,125,46,0,0,7); g.fill();
+    if (haz.phase === "menu") {
+      g.strokeStyle = "#fff"; g.lineWidth = 5; [26,52].forEach(function(r){ g.beginPath(); g.ellipse(240,345,r,r*.36,0,0,7); g.stroke(); });
+      rr(g,520,90,255,300,16,"rgba(14,22,40,.86)"); txt(g,"RELIEF",546,132,32,"#9aa8cf");
+      CARDS.forEach(function(c,i){ rr(g,536,150+i*56,223,48,10, haz.sel === i ? "#1463b8" : "#222e55"); txt(g,(i+1)+"  "+c[0],550,183+i*56,26); });
+    }
+  }
+  var b = haz ? (haz.phase === "flight" ? { x:380-140*haz.p, y:470-125*haz.p-Math.sin(Math.PI*haz.p)*270, r:20-9*haz.p } : null)
+          : flight !== null ? { x:380+60*flight, y:470-200*flight-Math.sin(Math.PI*flight)*260, r:20-9*flight } : (after ? {x:440,y:270,r:11} : null);
+  if (b) { g.fillStyle = "#fff"; g.strokeStyle = "#1c2340"; g.lineWidth = 4; g.beginPath(); g.arc(b.x,b.y,b.r,0,7); g.fill(); g.stroke(); }
+  if (aim.on) { var ax = 475 + (aim.x-HOME.x)*3.1, ay = Math.max(235, Math.min(400, 262 + (aim.y-HOME.y)*1.1));
+    g.strokeStyle = "#ffd34e"; g.lineWidth = 7; g.setLineDash([16,12]); g.beginPath(); g.moveTo(390,520); g.lineTo(ax,ay); g.stroke(); g.setLineDash([]);
+    g.beginPath(); g.ellipse(ax,ay,36,13,0,0,7); g.stroke(); g.beginPath(); g.moveTo(ax,ay); g.lineTo(ax,ay-62); g.stroke();
+    g.fillStyle = "#ffd34e"; g.beginPath(); g.arc(ax,ay-68,10,0,7); g.fill(); }
+  g.restore();
+}
+function finger2(g){ if (finger) { g.fillStyle="rgba(255,255,255,.42)"; g.strokeStyle="#fff"; g.lineWidth=4; g.beginPath(); g.arc(finger.x,finger.y,34,0,7); g.fill(); g.stroke(); } }
+function reliefScreen(g){
+  rr(g,24,20,592,58,14,"#1f5f9e"); txt(g,"In the water · choose relief",320,60,32,"#fff","center");
+  CARDS.forEach(function(c,i){ var y = 92+i*64, on = haz.sel === i;
+    rr(g,24,y,330,56,14, on ? "#1463b8" : "#2b3a68"); if (on) { g.strokeStyle="#fff"; g.lineWidth=4; g.strokeRect(30,y+4,318,48); }
+    txt(g,(i+1)+"  "+c[0],42,y+38,29); rr(g,266,y+12,76,32,9, c[1] === "+1" ? "#c8343c" : "#1f8a4c"); txt(g,c[1],304,y+35,22,"#fff","center"); });
+  rr(g,24,352,214,68,16,"#1f8a4c"); txt(g,"Confirm",131,397,34,"#fff","center");
+  rr(g,250,352,104,68,16,"#b97a12"); txt(g,"Back",302,397,30,"#fff","center");
+  rr(g,370,92,246,328,16,"#3e8650");
+  g.strokeStyle="#7fd073"; g.lineWidth=54; g.lineCap="round"; g.beginPath(); g.moveTo(520,392); g.bezierCurveTo(600,300,430,210,500,128); g.stroke();
+  g.fillStyle="#3d8fd6"; g.beginPath(); g.ellipse(430,262,52,66,0,0,7); g.fill();
+  g.fillStyle="#ef5a4c"; g.beginPath(); g.arc(500,128,14,0,7); g.fill();
+  if (haz.sel === 0) { g.fillStyle="#ffd34e"; g.beginPath(); g.arc(500,284,17,0,7); g.fill(); txt(g,"1",500,293,24,"#1c2340","center"); }
+  finger2(g);
+}
+var screens = {
+  gspro:{ c:cv(800,520), draw:function(g){ course(g,0,0,800,520); rr(g,22,22,300,100,16,"rgba(14,22,40,.78)"); txt(g,"Hole 4 · Par 4",44,66,36); txt(g, after || flight === 1 ? "12 ft to the pin" : "152 yd to the pin",44,104,28,"#c4d0ee"); } },
+  tv:{ c:cv(640,420), draw:function(g){ g.fillStyle="#141c33"; g.fillRect(0,0,640,420); course(g,16,16,608,215);
+      txt(g,"PLAYER",32,272,24,"#9aa8cf"); txt(g,"THRU",480,272,24,"#9aa8cf","right"); txt(g,"SCORE",608,272,24,"#9aa8cf","right");
+      [["Alex","3","−1"],["Sam","3","E"]].forEach(function(r,i){ var y=326+i*58; txt(g,r[0],32,y,44); txt(g,r[1],480,y,40,"#fff","right"); txt(g,r[2],608,y,46,i?"#fff":"#ffd34e","right"); }); } },
+  floor:{ c:cv(640,420), draw:function(g){ g.clearRect(0,0,640,420); rr(g,0,0,640,420,34,"#17203b");
+      var n = after ? {name:"Sam", score:"2nd (E)", dist:"168 yd", rise:"▼ 2", lie:"Rough", up:"1.1° DOWN", side:"1.8° RIGHT", next:"Alex"}
+                    : {name:"Alex", score:"2nd (−1)", dist:"152 yd", rise:"▲ 3", lie:"Fairway", up:"2.4° UP", side:"0.6° LEFT", next:"Sam"};
+      txt(g,"HOLE 4 · PAR 4 · 410 YD",32,52,30,"#9aa8cf");
+      txt(g,n.name,30,142,92);
+      rr(g,404,76,204,70,14,after?"#1a4fd6":"#d3343a"); txt(g,n.score,506,125,40,"#fff","center");
+      txt(g,"Shot 2   "+n.dist+"   "+n.rise,32,208,48,"#ffd34e");
+      rr(g,24,232,360,54,12,"#26335c"); txt(g,n.lie,44,271,36);
+      rr(g,24,296,174,54,12,"#26335c"); txt(g,n.up,111,334,30,"#fff","center");
+      rr(g,210,296,174,54,12,"#26335c"); txt(g,n.side,297,334,28,"#fff","center");
+      g.strokeStyle="#9aa8cf"; g.lineWidth=6; g.beginPath(); g.arc(500,284,50,0,7); g.stroke();
+      g.strokeStyle="#ff9a3d"; g.lineWidth=12; g.lineCap="round"; g.beginPath(); g.moveTo(480,304); g.lineTo(520,264); g.moveTo(520,264); g.lineTo(492,264); g.moveTo(520,264); g.lineTo(520,292); g.stroke();
+      txt(g,"8 mph",500,372,34,"#fff","center");
+      txt(g,n.next+" is up next",32,394,30,"#9aa8cf"); } },
+  remote:{ c:cv(640,440), draw:function(g){ g.fillStyle="#141c33"; g.fillRect(0,0,640,440);
+      if (haz && haz.phase === "menu") { reliefScreen(g); return; }
+      txt(g, after ? "Rough · 168 yd" : "Fairway · 152 yd",149,62,30,"#fff","center");
+      rr(g,MAP.x,MAP.y,MAP.w,MAP.h,18,"#3e8650");
+      g.strokeStyle="#7fd073"; g.lineWidth=58; g.lineCap="round"; g.beginPath(); g.moveTo(150,380); g.bezierCurveTo(60,300,240,230,150,128); g.stroke();
+      g.fillStyle="#ef5a4c"; g.beginPath(); g.arc(150,128,15,0,7); g.fill();
+      var by = 380 - 250*(flight !== null ? flight : 0);
+      if (aim.on) { g.strokeStyle="#ffd34e"; g.lineWidth=5; g.setLineDash([12,9]); g.beginPath(); g.moveTo(150,380); g.lineTo(aim.x,aim.y); g.stroke(); g.setLineDash([]);
+        g.beginPath(); g.arc(aim.x,aim.y,22,0,7); g.stroke(); g.fillStyle="#ffd34e"; g.beginPath(); g.arc(aim.x,aim.y,6,0,7); g.fill(); }
+      g.fillStyle="#fff"; g.beginPath(); g.arc(150,by,13,0,7); g.fill();
+      [["Aim",298,24,152],["View",464,24,152],["Club up",298,160,152],["Club dn",464,160,152],["Mulligan",298,296,318]].forEach(function(b){ rr(g,b[1],b[2],b[3],120,20,"#2b3a68"); txt(g,b[0],b[1]+b[3]/2,b[2]+73,36,"#fff","center"); });
+      if (finger) { g.fillStyle="rgba(255,255,255,.42)"; g.strokeStyle="#fff"; g.lineWidth=4; g.beginPath(); g.arc(finger.x,finger.y,34,0,7); g.fill(); g.stroke(); } } },
+  api:{ c:cv(640,420), draw:function(g){ g.fillStyle="#141c33"; g.fillRect(0,0,640,420);
+      function line(parts,y){ var x=36; g.font='600 29px ui-monospace,Consolas,monospace'; g.textAlign="left"; parts.forEach(function(p){ g.fillStyle=p[1]; g.fillText(p[0],x,y); x+=g.measureText(p[0]).width; }); }
+      var k="#9fb4ff", v="#ffd34e", o="#c4d0ee";
+      rr(g,24,22,592,52,12,"#26335c"); line([["GET ",v],["/v1/state","#fff"]],58);
+      line([['{ "turn": {',o]],116);
+      line([['    "hole": ',k],["4,",v]],152);
+      line([['    "player": { "name": ',k],[after?'"Sam"':'"Alex"',v],[" },",o]],188);
+      line([['    "distance": { "to_pin_yd": ',k],[after?"168":"152",v],[" }",o]],224);
+      line([["  },",o]],260);
+      line([['  "screen": {',o]],296);
+      line([['    "wind": { "speed": ',k],["8",v],[" }",o]],332);
+      line([["  }",o]],368);
+      line([["}",o]],402); } },
+  score:{ c:cv(400,660), draw:function(g){ g.fillStyle="#141c33"; g.fillRect(0,0,400,660); txt(g,"SCOREBOARD",200,70,34,"#9aa8cf","center");
+      [["Alex","−1"],["Sam","E"]].forEach(function(r,i){ var y=170+i*90; rr(g,24,y-62,352,80,18,"#222e55"); txt(g,r[0],48,y-6,50); txt(g,r[1],352,y-6,54,i?"#fff":"#ffd34e","right"); });
+      [["Skins","Alex 2"],["Greens hit", after?"3":"2"],["Last club", after?"7 Iron":"Driver"],["Club speed", after?"82 mph":"101 mph"],["Hole","4 of 18"]].forEach(function(r,i){ var y=372+i*60; txt(g,r[0],40,y,32,"#9aa8cf"); txt(g,r[1],360,y,34,"#fff","right"); }); } }
+};
+function paint(keys){
+  keys.forEach(function(k){ var s = screens[k]; s.draw(s.c.getContext("2d")); if (s.tex) s.tex.needsUpdate = true; });
+  if (keys.indexOf(picked) >= 0) closeUp();
+  mirror(keys);
+}
+function mirror(keys){
+  document.querySelectorAll("[data-shot]").forEach(function(c){
+    var k = c.dataset.shot; if (keys.indexOf(k) < 0) return; var s = screens[k];
+    if (c.width !== s.c.width || c.height !== s.c.height) { c.width = s.c.width; c.height = s.c.height; }
+    var g = c.getContext("2d"); g.clearRect(0,0,c.width,c.height); g.drawImage(s.c,0,0);
+  });
+}
+function drawAll(){ paint(Object.keys(screens)); }
+
+/* ---------- words ---------- */
+var info = {
+  score:["Scoreboard","Everyone checks scores, skins and stats from their seat, with the club and swing speed for each shot.","Ready from the start. A compatible launch monitor adds club details."],
+  tv:["Live TV picture","Friends watch every shot live, as it happens in GSPro, wind and lie panels included, with the scores underneath.","Uses a recent graphics card and a free video tool."],
+  floor:["Floor projection","Everything for the shot at your feet: who is hitting, distance, lie, slope and wind.","Uses a projector aimed at the floor. A short calibration adds slope and wind."],
+  remote:["Tablet remote","Touch the course map to aim. Find a hazard and the tablet switches to your relief options by itself.","Built on an iPad. Drag on this map to try it."],
+  gspro:["GSPro, as usual","Your game stays the same. The helpers sit beside it and follow what happens.","You already have this: GSPro 4 on a Windows PC."],
+  pc:["Your sim PC","It records each round, sends it to the other screens and offers it to your own add-ons through an API.","Runs on Python, which is free. An AI assistant can set it up with you."]
+};
+var order = ["score","tv","floor","remote","gspro","pc"], picked = "score";
+function closeUp(){
+  var c = $("close"), s = screens[picked]; c.hidden = !s; c.classList.toggle("touch", picked === "remote"); if (!s) return;
+  if (c.width !== s.c.width || c.height !== s.c.height) { c.width = s.c.width; c.height = s.c.height; }
+  var g = c.getContext("2d"); g.clearRect(0,0,c.width,c.height); g.drawImage(s.c,0,0);
+}
+function pick(k){
+  picked = k;
+  $("c-title").textContent = info[k][0]; $("c-text").textContent = info[k][1]; $("c-need").textContent = info[k][2];
+  $("chips").querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.k === k); });
+  closeUp();
+}
+order.forEach(function(k){ var b = document.createElement("button"); b.dataset.k = k; b.textContent = info[k][0]; b.onclick = function(){ pick(k); touched = true; }; $("chips").appendChild(b); });
+var touched = false;
+pick("score"); drawAll();
+if (document.fonts && document.fonts.load) document.fonts.load('600 40px "Fredoka"').then(drawAll, function(){});
+
+/* ---------- timeline ---------- */
+var jobs = [];
+function tween(ms, f, done){ if (still) { f(1); if (done) done(); return; } jobs.push({t0:performance.now(), ms:ms, f:f, done:done}); }
+function runJobs(now){ jobs.slice().forEach(function(j){ var p = Math.max(0, Math.min(1,(now-j.t0)/j.ms)); j.f(p); if (p >= 1) { jobs.splice(jobs.indexOf(j),1); if (j.done) j.done(); } }); }
+
+/* ---------- the room ---------- */
+var scene3 = null;
+try { scene3 = build(); } catch (e) {
+  requestAnimationFrame(function tick(now){ runJobs(now); requestAnimationFrame(tick); });
+  var f = document.createElement("div"); f.className = "fail"; f.textContent = "The 3D room could not load here. Use the buttons below to explore."; $("stage").appendChild(f);
+}
+
+var hit = false, busy = false;
+
+/* touch to aim: a finger on the tablet's map moves the aim in GSPro, and so on the TV */
+function aimAt(x,y){
+  aim.x = Math.max(MAP.x+24, Math.min(MAP.x+MAP.w-24, x)); aim.y = Math.max(MAP.y+24, Math.min(MAP.y+MAP.h-90, y)); aim.on = true;
+  paint(["remote","gspro","tv"]);
+}
+function demo(){
+  if (busy) return;
+  busy = true; touched = true; pick("remote"); buttons(true);
+  $("said").textContent = "A finger on the tablet map moves your aim in GSPro, live.";
+  var path = [[150,128],[88,176],[214,168],[112,136]], i = 0;
+  finger = {x:path[0][0], y:path[0][1]}; aimAt(finger.x, finger.y);
+  (function leg(){
+    var a = path[i], b = path[i+1];
+    tween(850, function(p){ var e = p*p*(3-2*p); finger = {x:a[0]+(b[0]-a[0])*e, y:a[1]+(b[1]-a[1])*e}; aimAt(finger.x, finger.y); }, function(){
+      if (++i < path.length-1) leg();
+      else { finger = null; busy = false; buttons(false); paint(["remote"]); $("said").textContent = "Aim set. Now drag on the map yourself, or hit a shot."; }
+    });
+  })();
+}
+function buttons(off){ ["play","aimdemo","hazdemo"].forEach(function(id){ $(id).disabled = off; }); }
+function water(){
+  if (busy) return;
+  if (hit) $("play").onclick();
+  busy = true; touched = true; pick("remote"); buttons(true); aim.on = false; finger = null; light(-1);
+  var said = $("said"); said.textContent = "This one is heading for the water.";
+  function go(){
+    haz = {phase:"flight", p:0};
+    tween(1500, function(p){ haz.p = p; paint(["gspro","tv"]); }, function(){
+      haz = {phase:"menu", sel:-1}; paint(["gspro","tv","remote"]);
+      said.textContent = "The tablet switches to your relief options by itself.";
+      setTimeout(function(){
+        tap(250,250, 189,120, function(){
+          haz.sel = 0; paint(["gspro","tv","remote"]); said.textContent = "Tap an option to choose it.";
+          setTimeout(function(){
+            tap(189,120, 131,386, function(){
+              setTimeout(function(){
+                haz = null; finger = null; busy = false; buttons(false); if (scene3) scene3.reset();
+                paint(["gspro","tv","remote"]); said.textContent = "Confirmed. The tablet is back on your course map.";
+              }, 500);
+            });
+          }, 1100);
+        });
+      }, 1700);
+    });
+  }
+  /* the finger travels to a spot, then rests there */
+  function tap(x0,y0,x1,y1,done){ tween(700, function(p){ var e = p*p*(3-2*p); finger = {x:x0+(x1-x0)*e, y:y0+(y1-y0)*e}; paint(["remote"]); }, done); }
+  if (scene3) scene3.swing(go); else go();
+}
+$("hazdemo").onclick = function(){ water(); };
+$("aimdemo").onclick = function(){ demo(); if (matchMedia("(max-width:860px)").matches) $("close").scrollIntoView({block:"center"}); };
+function draggable(c){
+  var down = false;
+  function at(e){
+    var r = c.getBoundingClientRect(), k = Math.min(r.width/c.width, r.height/c.height);
+    return { x:(e.clientX - r.left - (r.width - c.width*k)/2)/k, y:(e.clientY - r.top - (r.height - c.height*k)/2)/k };
+  }
+  function move(e){ var p = at(e); finger = p; aimAt(p.x, p.y); }
+  c.addEventListener("pointerdown", function(e){
+    if (busy || (c.id === "close" && picked !== "remote")) return;
+    var p = at(e); if (p.x < MAP.x || p.x > MAP.x+MAP.w || p.y < MAP.y || p.y > MAP.y+MAP.h) return;
+    down = true; try { c.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); move(e);
+  });
+  c.addEventListener("pointermove", function(e){ if (down && !busy) move(e); });
+  function up(){ if (!down) return; down = false; finger = null; paint(["remote"]); }
+  c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+}
+function light(n){ var li = $("steps").children; for (var i=0;i<li.length;i++) li[i].classList.toggle("lit", i===n); }
+$("play").onclick = function(){
+  var btn = $("play"), said = $("said");
+  if (hit) { light(-1); hit = false; after = false; flight = null; aim.on = false; drawAll(); if (scene3) scene3.reset(); btn.textContent = "Hit a shot"; said.textContent = "Watch the TV while the ball is in the air."; return; }
+  buttons(true); busy = true; aim.on = false; finger = null; light(0); paint(["gspro","tv","remote"]); said.textContent = "You swing.";
+  function finish(){ light(3); flight = null; after = true; drawAll(); hit = true; busy = false; buttons(false); btn.textContent = "Play it again"; said.textContent = "Every screen has updated. Sam is hitting now."; }
+  function onScreen(){
+    said.textContent = "The TV shows the ball in flight, live."; light(1);
+    tween(1700, function(p){ flight = p; paint(["gspro","tv","remote"]); }, function(){
+      said.textContent = "The ball stops, and the sim PC works out the score."; light(2);
+      tween(900, function(){}, function(){ if (scene3) scene3.send(finish); else finish(); });
+    });
+  }
+  if (scene3) scene3.swing(onScreen); else onScreen();
+};
+
+function build(){
+  var T = THREE, stage = $("stage");
+  var renderer = new T.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.outputEncoding = T.sRGBEncoding;
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+  var scene = new T.Scene(), cam = new T.OrthographicCamera(-1,1,1,-1,0.1,100);
+  scene.add(new T.HemisphereLight(0xffffff, 0x8d86a0, 0.72));
+  var sun = new T.DirectionalLight(0xfff1dc, 0.62); sun.position.set(7,13,8); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048,2048); sun.shadow.radius = 5; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
+  var sc = sun.shadow.camera; sc.left = sc.bottom = -11; sc.right = sc.top = 11; scene.add(sun);
+
+  function col(h){ return new T.Color(h).convertSRGBToLinear(); }
+  var mats = {};
+  function mat(h){ return mats[h] || (mats[h] = new T.MeshStandardMaterial({color:col(h), roughness:0.86, metalness:0})); }
+  /* a box with soft corners, which is what makes it read as a model */
+  function soft(w,h,d,r,color,x,y,z,parent){
+    r = Math.min(r, w/2-0.001, h/2-0.001, d/2-0.001);
+    var s = new T.Shape(), a = w/2-r, b = h/2-r;
+    s.absarc(a,b,r,0,Math.PI/2); s.absarc(-a,b,r,Math.PI/2,Math.PI); s.absarc(-a,-b,r,Math.PI,Math.PI*1.5); s.absarc(a,-b,r,Math.PI*1.5,Math.PI*2);
+    var geo = new T.ExtrudeGeometry(s,{depth:Math.max(0.001,d-2*r), bevelEnabled:true, bevelThickness:r, bevelSize:r*0.0, bevelSegments:4, curveSegments:8});
+    geo.center();
+    var m = new T.Mesh(geo, mat(color)); m.position.set(x||0,y||0,z||0); m.castShadow = true; m.receiveShadow = true; (parent||scene).add(m); return m;
+  }
+  function round(geo,color,x,y,z,parent){ var m = new T.Mesh(geo, mat(color)); m.position.set(x,y,z); m.castShadow = true; m.receiveShadow = true; (parent||scene).add(m); return m; }
+  function panel(key,w,h,x,y,z,parent){
+    var s = screens[key]; s.tex = new T.CanvasTexture(s.c); s.tex.encoding = T.sRGBEncoding; s.tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    var m = new T.Mesh(new T.PlaneGeometry(w,h), new T.MeshBasicMaterial({map:s.tex, transparent:true, toneMapped:false}));
+    m.position.set(x,y,z); parent.add(m); return m;
+  }
+  var things = {};
+  function thing(key,x,y,z,lift){ var g = new T.Group(); g.position.set(x,y,z); scene.add(g); things[key] = {g:g, home:g.position.clone(), lift:lift||new T.Vector3(0,0.4,0), amt:0, bump:0, tagY:1}; return g; }
+
+  /* base and walls */
+  soft(12.6,0.7,10.6,0.22,"#b9a98f",0,-0.37,0);
+  soft(12,0.12,10,0.05,"#d9c9ad",0,0,0);
+  soft(12.6,5.4,0.42,0.18,"#7f8fd0",0,2.35,-5.12);
+  soft(0.42,5.4,10.2,0.18,"#97a5dc",-6.12,2.35,0.1);
+  soft(7.4,0.06,8.2,0.03,"#c7b595",0.8,0.07,-0.5);
+
+  /* main screen */
+  var gs = thing("gspro",0.8,2.35,-4.72,new T.Vector3(0,0,0.5)); soft(6.3,4.15,0.28,0.12,"#232a45",0,0,0,gs); panel("gspro",5.85,3.8,0,0,0.16,gs); things.gspro.tagY = 2.45;
+
+  /* TV on the side wall */
+  var tv = thing("tv",-5.74,3.05,-1.4,new T.Vector3(0.55,0,0)); tv.rotation.y = Math.PI/2; soft(3.5,2.35,0.24,0.1,"#232a45",0,0,0,tv); panel("tv",3.22,2.1,0,0,0.14,tv); things.tv.tagY = 1.5;
+
+  /* floor projection */
+  var fl = thing("floor",0.8,0.1,-2.55,new T.Vector3(0,0.35,0)); var fp = panel("floor",3.5,2.3,0,0.04,0,fl); fp.rotation.x = -Math.PI/2; things.floor.tagY = 0.6;
+
+  /* mat, ball, launch monitor */
+  soft(2.7,0.16,3.0,0.07,"#3f9457",0.8,0.14,0.55);
+  var ball = round(new T.SphereGeometry(0.13,24,18),"#ffffff",1.15,0.36,0.35);
+  soft(0.65,0.38,0.42,0.12,"#2c3354",2.55,0.27,0.3); round(new T.SphereGeometry(0.07,12,10),"#ef5a4c",2.55,0.3,0.54);
+
+  /* golfer */
+  var man = new T.Group(); man.position.set(0.05,0.22,0.45); scene.add(man);
+  [-0.24,0.24].forEach(function(z){ round(new T.CylinderGeometry(0.15,0.13,0.95,16),"#39406a",0,0.47,z,man); soft(0.42,0.16,0.24,0.07,"#f4f1ea",0.08,0.07,z,man); });
+  soft(0.58,0.9,0.78,0.26,"#ef6f52",0.03,1.36,0,man);
+  round(new T.SphereGeometry(0.31,28,20),"#e8b48f",0.1,2.12,0,man);
+  var cap = round(new T.SphereGeometry(0.325,28,12,0,Math.PI*2,0,Math.PI/2.1),"#f4f1ea",0.1,2.17,0,man); soft(0.34,0.07,0.34,0.03,"#f4f1ea",0.4,2.24,0,man);
+  var arms = new T.Group(); arms.position.set(0.18,1.62,0); man.add(arms);
+  var hand = new T.Vector3(0.45,-0.55,0);
+  function rod(a,b,r,color,parent){ var dir = b.clone().sub(a), m = round(new T.CylinderGeometry(r,r,dir.length(),12),color,0,0,0,parent); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0), dir.normalize()); return m; }
+  rod(new T.Vector3(0,0,-0.34),hand,0.09,"#ef6f52",arms); rod(new T.Vector3(0,0,0.34),hand,0.09,"#ef6f52",arms);
+  round(new T.SphereGeometry(0.13,16,12),"#e8b48f",hand.x,hand.y,hand.z,arms);
+  var tip = new T.Vector3(0.86,-1.36,-0.08); rod(hand,tip,0.032,"#c9cede",arms); soft(0.24,0.1,0.14,0.04,"#2c3354",tip.x+0.04,tip.y,tip.z,arms);
+
+  /* sim PC */
+  var pc = thing("pc",5.05,0.85,-3.85); soft(0.9,1.55,1.35,0.18,"#2c3354",0,0,0,pc);
+  var led = new T.Mesh(new T.SphereGeometry(0.11,16,12), new T.MeshBasicMaterial({color:0x79e08a})); led.position.set(0,0.45,0.72); pc.add(led);
+  [-0.05,-0.25,-0.45].forEach(function(y){ soft(0.55,0.07,0.05,0.02,"#7f8fd0",0,y,0.69,pc); });
+  things.pc.tagY = 1.05;
+
+  /* tablet on a stand */
+  var rm = thing("remote",4.9,0.1,2.35);
+  round(new T.CylinderGeometry(0.55,0.62,0.12,32),"#2c3354",0,0.05,0,rm); round(new T.CylinderGeometry(0.08,0.08,1.55,16),"#c9cede",0,0.85,0,rm);
+  var tab = new T.Group(); tab.position.set(0,1.95,0); tab.rotation.set(-0.35,0.32,0,"YXZ"); tab.rotation.y = 0.42; rm.add(tab);
+  soft(2.05,1.48,0.17,0.08,"#232a45",0,0,0,tab); panel("remote",1.84,1.27,0,0,0.1,tab); things.remote.tagY = 2.95;
+
+  /* side table with a phone */
+  var ph = thing("score",-2.7,0.1,2.9);
+  round(new T.CylinderGeometry(0.85,0.85,0.14,40),"#f4f1ea",0,0.95,0,ph); round(new T.CylinderGeometry(0.12,0.12,0.9,16),"#b9a98f",0,0.45,0,ph); round(new T.CylinderGeometry(0.5,0.55,0.1,32),"#b9a98f",0,0.05,0,ph);
+  var hand2 = new T.Group(); hand2.position.set(-0.05,1.9,0); hand2.rotation.order = "YXZ"; hand2.rotation.set(-0.18,0.5,0); ph.add(hand2);
+  soft(1.1,1.75,0.14,0.07,"#232a45",0,0,0,hand2); panel("score",0.98,1.62,0,0,0.085,hand2);
+  round(new T.CylinderGeometry(0.17,0.15,0.34,24),"#ef6f52",0.55,1.19,0.35,ph);
+  things.score.tagY = 3.05;
+
+  /* sofa and plant */
+  soft(1.7,0.55,3.1,0.22,"#f0b44c",-4.9,0.4,3.0); soft(0.5,1.15,3.1,0.22,"#e6a33a",-5.55,0.85,3.0);
+  soft(1.7,0.85,0.4,0.18,"#e6a33a",-4.9,0.6,1.5); soft(1.7,0.85,0.4,0.18,"#e6a33a",-4.9,0.6,4.5);
+  round(new T.CylinderGeometry(0.4,0.3,0.7,24),"#f4f1ea",-4.95,0.45,-4.1);
+  [[0,1.25,0,0.55],[0.3,1.65,0.15,0.4],[-0.25,1.75,-0.1,0.36]].forEach(function(l){ round(new T.IcosahedronGeometry(l[3],1),"#3f9457",-4.95+l[0],l[1],-4.1+l[2]); });
+
+  Object.keys(things).forEach(function(k){ things[k].g.traverse(function(o){ o.userData.key = k; }); });
+
+  /* camera: a corner view the visitor can nudge */
+  var angle = 0.62, target = new T.Vector3(0,1.55,0), W = 1, H = 1;
+  function frame(){
+    var d = 30, e = 0.55; cam.position.set(target.x + d*Math.sin(angle)*Math.cos(e), target.y + d*Math.sin(e), target.z + d*Math.cos(angle)*Math.cos(e)); cam.lookAt(target);
+    var asp = W/H, hh = Math.max(5.7, 8.25/asp); cam.left = -hh*asp; cam.right = hh*asp; cam.top = hh; cam.bottom = -hh; cam.updateProjectionMatrix();
+  }
+  function size(){ W = stage.clientWidth || 600; H = stage.clientHeight || 500; renderer.setSize(W,H,false); frame(); }
+  if (window.ResizeObserver) new ResizeObserver(size).observe(stage); else window.addEventListener("resize", size);
+  size();
+
+  var ray = new T.Raycaster(), down = null, el = renderer.domElement;
+  function under(e){
+    var r = el.getBoundingClientRect(), v = new T.Vector2((e.clientX-r.left)/r.width*2-1, -(e.clientY-r.top)/r.height*2+1);
+    ray.setFromCamera(v,cam); var h = ray.intersectObjects(scene.children,true)[0]; return h ? h.object.userData.key : null;
+  }
+  el.addEventListener("pointerdown", function(e){ down = {x:e.clientX, a:angle, moved:false}; });
+  window.addEventListener("pointermove", function(e){
+    if (down) { var dx = e.clientX-down.x; if (Math.abs(dx) > 6) down.moved = true; if (down.moved) { angle = Math.max(0.28, Math.min(1.05, down.a - dx*0.004)); frame(); } }
+    else if (e.target === el) el.style.cursor = under(e) ? "pointer" : "grab";
+  });
+  window.addEventListener("pointerup", function(e){ if (down && !down.moved && e.target === el) { var k = under(e); if (k) { touched = true; pick(k); } } down = null; });
+  window.addEventListener("pointercancel", function(){ down = null; });
+
+  var pulses = [], tag = $("tag"), v = new T.Vector3();
+  function loop(now){
+    runJobs(now);
+    Object.keys(things).forEach(function(k){
+      var t = things[k], want = (touched && k === picked) ? 1 : 0;
+      t.amt += still ? want - t.amt : (want - t.amt)*0.14;
+      t.g.position.copy(t.home).addScaledVector(t.lift, t.amt); t.g.position.y += t.bump;
+    });
+    var t = things[picked]; v.copy(t.g.position); v.y += picked === "gspro" || picked === "tv" || picked === "pc" || picked === "floor" ? t.tagY : t.tagY - 0.1; v.project(cam);
+    tag.hidden = false; tag.textContent = info[picked][0];
+    tag.style.left = Math.max(70, Math.min(W-70, (v.x+1)/2*W)) + "px"; tag.style.top = Math.max(34, (1-v.y)/2*H) + "px";
+    if (stage.offsetParent !== null) renderer.render(scene,cam); requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  var home = ball.position.clone();
+  return {
+    swing:function(done){
+      tween(550, function(p){ arms.rotation.x = -2.2*Math.sin(p*Math.PI/2); }, function(){
+        tween(220, function(p){ arms.rotation.x = -2.2 + 2.2*p*p; }, function(){
+          tween(450, function(p){ arms.rotation.x = 2.3*Math.sin(p*Math.PI/2); });
+          tween(500, function(p){ ball.position.set(home.x - 0.2*p, home.y + (3.0-home.y)*p, home.z + (-4.45-home.z)*p); }, function(){
+            ball.visible = false; done();
+            tween(1700, function(){}, function(){ tween(500, function(p){ arms.rotation.x = 2.3*(1-p); }); });
+          });
+        });
+      });
+    },
+    send:function(done){
+      var from = things.pc.home.clone(); from.y += 0.9;
+      var to = ["floor","remote","score"].map(function(k){ var p = things[k].home.clone(); if (k === "remote" || k === "score") p.y += 2; return {k:k, p:p}; });
+      var dots = to.map(function(){ var m = new T.Mesh(new T.SphereGeometry(0.19,18,14), new T.MeshBasicMaterial({color:0xffd34e})); scene.add(m); return m; });
+      tween(1100, function(p){ to.forEach(function(d,i){ dots[i].position.lerpVectors(from,d.p,p); dots[i].position.y += Math.sin(Math.PI*p)*2.4; }); }, function(){
+        dots.forEach(function(m){ scene.remove(m); }); done();
+        tween(450, function(p){ to.forEach(function(d){ things[d.k].bump = Math.sin(Math.PI*p)*0.35; }); });
+      });
+    },
+    reset:function(){ ball.visible = true; ball.position.copy(home); arms.rotation.x = 0; }
+  };
+}
+
+/* ---------- tabs ---------- */
+var tabs = ["overview","tools","your-setup","join"];
+function show(name, push){
+  if (tabs.indexOf(name) < 0) name = "overview";
+  tabs.forEach(function(t){ $("v-"+t).hidden = t !== name; document.querySelector('[data-tab="'+t+'"]').setAttribute("aria-selected", t === name); });
+  if (push) { try { location.hash = name; } catch(e) {} window.scrollTo(0,0); }
+}
+document.querySelectorAll("[data-tab]").forEach(function(b){ b.onclick = function(){ show(b.dataset.tab, true); }; });
+document.querySelectorAll("[data-go]").forEach(function(b){ b.onclick = function(){ show(b.dataset.go, true); }; });
+window.addEventListener("hashchange", function(){ show(location.hash.slice(1)); });
+show(location.hash.slice(1));
+document.querySelectorAll(".tool").forEach(function(a){
+  var b = document.createElement("button"); b.className = "pill"; b.textContent = a.querySelector("h2").textContent;
+  b.onclick = function(){ a.scrollIntoView({behavior: still ? "auto" : "smooth"}); }; $("jumps").appendChild(b);
+});
+
+/* ---------- your setup ---------- */
+var gear = [
+  ["pc","A Windows PC running GSPro 4","Everything runs on it.",true],
+  ["tv","A second TV or screen","One with a browser, or that you can cast to.",false],
+  ["gpu","A recent graphics card","Needed to send the live picture.",false],
+  ["projector","A projector for the floor","",false],
+  ["tablet","A tablet","Built on an iPad.",false],
+  ["monitor","A launch monitor on Open Connect","Adds club details to the scoreboard.",false]
+];
+var add = [
+  ["Scoreboard",["pc"],function(h){ return h.monitor ? "Start here. Club details can be added with two free programs." : "Start here. A compatible launch monitor would add club details."; }, function(h){ return h.monitor ? "scoreboard with club data" : "scoreboard"; }],
+  ["Live TV picture",["pc","tv","gpu"],"Your assistant installs a free video tool.","live TV picture"],
+  ["Floor projection",["pc","projector"],"Includes slope and wind after a short calibration.","floor projection with slope and wind"],
+  ["Tablet remote",["pc","tablet"],"You will check the course map lines up.","tablet remote"],
+  ["Extensible API",["pc"],"Included in the basic setup. Build on it whenever you like.",null]
+];
+var short = {pc:"a GSPro PC", tv:"a second screen", gpu:"a recent graphics card", projector:"a projector", tablet:"a tablet", monitor:"a compatible launch monitor"};
+var wanted = {};
+gear.forEach(function(g){
+  var l = document.createElement("label");
+  l.innerHTML = "<input type='checkbox' id='g-"+g[0]+"'><span>"+g[1]+(g[2] ? "<small>"+g[2]+"</small>" : "")+"</span>";
+  $("gear").appendChild(l); var i = l.querySelector("input"); i.checked = g[3]; i.onchange = setup;
+});
+function setup(){
+  var has = {}; gear.forEach(function(g){ has[g[0]] = $("g-"+g[0]).checked; });
+  var list = $("results"); list.textContent = "";
+  var chosen = [];
+  add.forEach(function(t){
+    var missing = t[1].filter(function(k){ return !has[k]; }), ok = !missing.length;
+    var li = document.createElement("li"); li.className = ok ? "yes" : "no";
+    li.innerHTML = "<strong></strong><span class='badge'></span><small></small>";
+    li.children[0].textContent = t[0]; li.children[1].textContent = ok ? "Ready to add" : "Not yet";
+    li.children[2].textContent = ok ? (typeof t[2] === "function" ? t[2](has) : t[2]) : "Add " + missing.map(function(k){ return short[k]; }).join(" and ") + " to unlock this.";
+    list.appendChild(li);
+    if (ok && t[3]) chosen.push(typeof t[3] === "function" ? t[3](has) : t[3]);
+  });
+  var mine = gear.filter(function(g){ return has[g[0]]; }).map(function(g){ return short[g[0]]; });
+  $("request").value = chosen.length
+    ? "Read SETUP.md and set this up with me. I have " + mine.join(", ") + ". I want: " + chosen.join(", ") + ". Start with the basic setup and prove it works, then add one thing at a time."
+    : "Tick the PC running GSPro to build your request.";
+  $("copy").disabled = !chosen.length; $("copied").textContent = "";
+}
+$("copy").onclick = function(){
+  var box = $("request");
+  function fallback(){ box.focus(); box.select(); $("copied").textContent = "Selected. Press Ctrl+C, or long-press and copy."; }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value).then(function(){ $("copied").textContent = "Copied."; }, fallback); else fallback();
+};
+setup();
+draggable($("close")); draggable(document.querySelector('[data-shot="remote"]'));
+document.querySelector('[data-shot="remote"]').classList.add("touch");
+document.querySelector("[data-demo]").onclick = function(){
+  if (busy) return;
+  var c = document.querySelector('[data-shot="remote"]'); c.scrollIntoView({block:"center"}); demo();
+};
+document.querySelector("[data-haz]").onclick = function(){
+  if (busy) return;
+  document.querySelector('[data-shot="remote"]').scrollIntoView({block:"center"}); water();
+};
+drawAll();
+})();
+</script>
