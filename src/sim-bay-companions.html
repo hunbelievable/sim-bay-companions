@@ -195,10 +195,10 @@ canvas.touch{touch-action:none;cursor:crosshair}
     </div>
     <div class="ask">
       <h3>Your request</h3>
-      <p>Download the tools, point your AI assistant (Claude Code or similar) at the folder, and paste this.</p>
+      <p>Open your AI assistant (Claude Code or similar) in an empty folder and paste this. It fetches the tools and sets them up with you.</p>
       <textarea id="request" readonly aria-label="Request to paste to your AI assistant"></textarea>
       <div class="row"><button class="pill main" id="copy">Copy request</button><span id="copied" aria-live="polite"></span></div>
-      <p class="lede">Get the code: clone these side by side in one folder. Start with the first five; add the rest for the features you ticked. Then point your assistant at <strong>bay-capture</strong>, which holds <code>SETUP.md</code>.</p>
+      <p class="lede">Your assistant fetches these for you. To look first, here they are: the first five are the basic setup, the rest are the extras.</p>
       <p><a class="plink" href="https://github.com/hunbelievable/bay-capture" target="_blank" rel="noopener">bay-capture</a> · <a class="plink" href="https://github.com/hunbelievable/bay-rules" target="_blank" rel="noopener">bay-rules</a> · <a class="plink" href="https://github.com/hunbelievable/bay-api" target="_blank" rel="noopener">bay-api</a> · <a class="plink" href="https://github.com/hunbelievable/bay-ops" target="_blank" rel="noopener">bay-ops</a> · <a class="plink" href="https://github.com/hunbelievable/bay-scoreboard" target="_blank" rel="noopener">bay-scoreboard</a></p>
       <p>For the extras: <a class="plink" href="https://github.com/hunbelievable/bay-tv" target="_blank" rel="noopener">bay-tv</a> · <a class="plink" href="https://github.com/hunbelievable/bay-floor" target="_blank" rel="noopener">bay-floor</a> · <a class="plink" href="https://github.com/hunbelievable/bay-remote" target="_blank" rel="noopener">bay-remote</a></p>
     </div>
@@ -683,7 +683,7 @@ function setup(){
   });
   var mine = gear.filter(function(g){ return has[g[0]]; }).map(function(g){ return short[g[0]]; });
   $("request").value = chosen.length
-    ? "Read SETUP.md and set this up with me. I have " + mine.join(", ") + ". I want: " + chosen.join(", ") + ". Start with the basic setup and prove it works, then add one thing at a time."
+    ? "Clone https://github.com/hunbelievable/bay-capture into a new folder, read its SETUP.md and set this up with me. I have " + mine.join(", ") + ". I want: " + chosen.join(", ") + ". Start with the basic setup and prove it works, then add one thing at a time."
     : "Tick the sim PC to build your request.";
   $("copy").disabled = !chosen.length; $("copied").textContent = "";
 }
