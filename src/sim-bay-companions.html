@@ -148,7 +148,7 @@ canvas.touch{touch-action:none;cursor:crosshair}
       <div class="tiles why">
         <div class="tile"><h3>It's free</h3><span>Free and open source. No license key and no subscription.</span></div>
         <div class="tile"><h3>One setup, not a stack of apps</h3><span>The live picture, controls, floor and scores share the same round. No OBS for the TV and no GameGlass for the buttons.</span></div>
-        <div class="tile"><h3>Touch the map, skip the trackpad</h3><span>Your tablet shows GSPro's course map live. Touch where you want to aim.</span></div>
+        <div class="tile"><h3>Touch the map, skip the trackpad</h3><span>Your tablet shows the course map live. Touch where you want to aim.</span></div>
         <div class="tile"><h3>Screens that follow your game</h3><span>Find the water and your tablet shows your relief options and their stroke cost, then goes back to the map.</span></div>
         <div class="tile"><h3>Yours to build on</h3><span>An extensible API shares live round data, so your own overlay, league tracker or side game can plug in.</span></div>
       </div>
@@ -156,8 +156,8 @@ canvas.touch{touch-action:none;cursor:crosshair}
     <div class="block">
       <h2>What happens when you hit a shot</h2>
       <ol class="steps" id="steps">
-        <li><h3>You swing</h3><span>Your launch monitor and GSPro work as they do today.</span></li>
-        <li><h3>The TV is live</h3><span>It shows the ball in the air at the same moment as GSPro.</span></li>
+        <li><h3>You swing</h3><span>Your launch monitor and sim software work as they do today.</span></li>
+        <li><h3>The TV is live</h3><span>It shows the ball in the air at the same moment as on your sim screen.</span></li>
         <li><h3>The ball stops</h3><span>The sim PC notes the result and works out the score and whose turn it is.</span></li>
         <li><h3>The rest follows</h3><span>Floor and scoreboard update over your home network.</span></li>
       </ol>
@@ -167,7 +167,7 @@ canvas.touch{touch-action:none;cursor:crosshair}
       <p class="lede">Begin with the scoreboard. Switch on the rest one at a time.</p>
       <div class="tiles">
         <div class="tile"><h3>Scoreboard</h3><span>Scores, stats and club details on any screen.</span><em>Nothing extra to start</em></div>
-        <div class="tile"><h3>Live TV picture</h3><span>GSPro on a second TV.</span><em>Graphics card and a free tool</em></div>
+        <div class="tile"><h3>Live TV picture</h3><span>Your sim on a second TV.</span><em>Graphics card and a free tool</em></div>
         <div class="tile"><h3>Floor projection</h3><span>Distance, lie, slope and wind at your feet.</span><em>A projector</em></div>
         <div class="tile"><h3>Tablet remote</h3><span>Touch the map to aim. Hazard screens appear by themselves.</span><em>A tablet</em></div>
         <div class="tile"><h3>Extensible API</h3><span>Build your own add-ons on live round data.</span><em>Included</em></div>
@@ -180,9 +180,9 @@ canvas.touch{touch-action:none;cursor:crosshair}
     <div class="block"><h2>Four screens and an API</h2><p class="lede">Each works from the same record of your round.</p>
       <div class="row" id="jumps"></div></div>
 <article class="tool" id="t-score"><div class="pic"><canvas data-shot="score" role="img" aria-label="Example phone scoreboard"></canvas></div><div class="words"><h2>Scoreboard</h2><p class="lede">Every score, skin and bragging right.</p><dl><dt>You see</dt><dd>Live scores, skins, greens and fairways hit, closest to the pin, longest drive, past rounds, and a shot list with club, club speed and path.</dd><dt>Play night</dt><dd>Friends check the standings from the sofa. Stableford and Nassau are there for match games.</dd><dt>You need</dt><dd>Just the sim PC and your home Wi-Fi. Add a compatible launch monitor and two free programs for club details.</dd></dl></div></article>
-<article class="tool" id="t-tv"><div class="pic"><canvas data-shot="tv" role="img" aria-label="Example TV picture with scores"></canvas></div><div class="words"><h2>Live TV picture</h2><p class="lede">Watch every shot as it happens.</p><dl><dt>You see</dt><dd>GSPro's picture, live, with its own wind, lie and club panels. A 4:3 sim gets the scores beside it; a widescreen picture fills the TV, with the scores one tap away.</dd><dt>Play night</dt><dd>The people waiting watch the ball fly without crowding the hitting area.</dd><dt>You need</dt><dd>A TV with a browser or casting, a recent graphics card and ffmpeg, a free video tool.</dd></dl></div></article>
+<article class="tool" id="t-tv"><div class="pic"><canvas data-shot="tv" role="img" aria-label="Example TV picture with scores"></canvas></div><div class="words"><h2>Live TV picture</h2><p class="lede">Watch every shot as it happens.</p><dl><dt>You see</dt><dd>Your sim's picture, live, with its own wind, lie and club panels. A 4:3 sim gets the scores beside it; a widescreen picture fills the TV, with the scores one tap away.</dd><dt>Play night</dt><dd>The people waiting watch the ball fly without crowding the hitting area.</dd><dt>You need</dt><dd>A TV with a browser or casting, a recent graphics card and ffmpeg, a free video tool.</dd></dl></div></article>
 <article class="tool" id="t-floor"><div class="pic"><canvas data-shot="floor" role="img" aria-label="Example floor projection"></canvas></div><div class="words"><h2>Floor projection</h2><p class="lede">Everything for your shot, at your feet.</p><dl><dt>You see</dt><dd>Hole, par and length, who is hitting and their score, shot number, distance and height to the pin, lie, slope, wind and who is up next. Practice guides around the ball are optional.</dd><dt>Play night</dt><dd>Read the whole shot while you set up, without looking up at a menu.</dd><dt>You need</dt><dd>A projector aimed at the floor, connected or cast, and a quick alignment. A short calibration adds slope and wind.</dd></dl></div></article>
-<article class="tool" id="t-remote"><div class="pic"><div class="try"><canvas data-shot="remote" role="img" aria-label="Example tablet remote: drag on the course map to aim"></canvas><div class="acts"><button class="second" type="button" data-demo>Play the touch demo</button><button class="second" type="button" data-haz>Find the water</button></div><small>Or drag on the map yourself.</small></div></div><div class="words"><h2>Tablet remote</h2><p class="lede">Your sim in your hand.</p><dl><dt>You see</dt><dd>A live course map, distance and lie, aim and view buttons, club up and down, a rangefinder, mulligan, scores and floor settings.</dd><dt>Smart screens</dt><dd>When GSPro asks where to play from after a hazard, the tablet switches to a relief screen by itself: a big button for each option with its stroke cost, the map, Confirm and Back. Then it returns to where you were.</dd><dt>Play night</dt><dd>Drag on the map to aim from beside the mat instead of walking to the keyboard.</dd><dt>You need</dt><dd>A tablet. It was built on an iPad, and a quick check lines up the map.</dd></dl></div></article>
+<article class="tool" id="t-remote"><div class="pic"><div class="try"><canvas data-shot="remote" role="img" aria-label="Example tablet remote: drag on the course map to aim"></canvas><div class="acts"><button class="second" type="button" data-demo>Play the touch demo</button><button class="second" type="button" data-haz>Find the water</button></div><small>Or drag on the map yourself.</small></div></div><div class="words"><h2>Tablet remote</h2><p class="lede">Your sim in your hand.</p><dl><dt>You see</dt><dd>A live course map, distance and lie, aim and view buttons, club up and down, a rangefinder, mulligan, scores and floor settings.</dd><dt>Smart screens</dt><dd>When your sim asks where to play from after a hazard, the tablet switches to a relief screen by itself: a big button for each option with its stroke cost, the map, Confirm and Back. Then it returns to where you were.</dd><dt>Play night</dt><dd>Drag on the map to aim from beside the mat instead of walking to the keyboard.</dd><dt>You need</dt><dd>A tablet. It was built on an iPad, and a quick check lines up the map.</dd></dl></div></article>
 <article class="tool" id="t-api"><div class="pic"><canvas data-shot="api" role="img" aria-label="Example of the live round data the API returns"></canvas></div><div class="words"><h2>Extensible API</h2><p class="lede">Build what's next.</p><dl><dt>You get</dt><dd>The shot about to be played, rounds, shots, scorecards, skins and stats, pace of play, whose turn it is and a live event stream.</dd><dt>Ideas</dt><dd>Your own overlay, league tracker, sim lights or side game. The scoreboard, floor and remote are built on it.</dd><dt>You need</dt><dd>It comes with the basic setup. Allow your page in one setting and point your AI assistant at the reference.</dd></dl></div></article>
     <div class="row"><button class="pill main" data-go="your-setup">Check your setup</button></div>
   </section>
@@ -198,7 +198,9 @@ canvas.touch{touch-action:none;cursor:crosshair}
       <p>Download the tools, point your AI assistant (Claude Code or similar) at the folder, and paste this.</p>
       <textarea id="request" readonly aria-label="Request to paste to your AI assistant"></textarea>
       <div class="row"><button class="pill main" id="copy">Copy request</button><span id="copied" aria-live="polite"></span></div>
-      <p class="lede">Download link coming soon.</p>
+      <p class="lede">Get the code: clone these side by side in one folder. Start with the first five; add the rest for the features you ticked. Then point your assistant at <strong>bay-capture</strong>, which holds <code>SETUP.md</code>.</p>
+      <p><a class="plink" href="https://github.com/hunbelievable/bay-capture" target="_blank" rel="noopener">bay-capture</a> · <a class="plink" href="https://github.com/hunbelievable/bay-rules" target="_blank" rel="noopener">bay-rules</a> · <a class="plink" href="https://github.com/hunbelievable/bay-api" target="_blank" rel="noopener">bay-api</a> · <a class="plink" href="https://github.com/hunbelievable/bay-ops" target="_blank" rel="noopener">bay-ops</a> · <a class="plink" href="https://github.com/hunbelievable/bay-scoreboard" target="_blank" rel="noopener">bay-scoreboard</a></p>
+      <p>For the extras: <a class="plink" href="https://github.com/hunbelievable/bay-tv" target="_blank" rel="noopener">bay-tv</a> · <a class="plink" href="https://github.com/hunbelievable/bay-floor" target="_blank" rel="noopener">bay-floor</a> · <a class="plink" href="https://github.com/hunbelievable/bay-remote" target="_blank" rel="noopener">bay-remote</a></p>
     </div>
   </section>
 
@@ -207,20 +209,19 @@ canvas.touch{touch-action:none;cursor:crosshair}
     <ol class="steps">
       <li><h3>Try the basics</h3><span>Set up the scoreboard first and play a round, even with the mouse.</span></li>
       <li><h3>Add one thing</h3><span>Switch on the next screen and enjoy it for a round.</span></li>
-      <li><h3>Tell us how it went</h3><span>Share your GSPro version, launch monitor, graphics card and screen sizes, and how you use it.</span></li>
+      <li><h3>Tell us how it went</h3><span>Share your sim software version, launch monitor, graphics card and screen sizes, and how you use it.</span></li>
       <li><h3>Share a fix</h3><span>If your assistant solved something for your room, send it back so the next person gets it.</span></li>
     </ol>
     <div class="tiles">
       <div class="tile"><h3>Proven on a real sim</h3><ul>
         <li>Used for regular play and league nights</li>
-        <li>GSPro 4 with a Uneekor EYE MINI and NVIDIA graphics</li>
-        <li>Also played on a single-screen PC with a mouse</li></ul></div>
+        <li>GSPro 4 with a Uneekor EYE MINI and NVIDIA graphics</li></ul></div>
       <div class="tile"><h3>At home on your network</h3><ul>
         <li>Open the pages on any device on your home Wi-Fi</li>
         <li>Built for a private home network, so keep it there</li></ul></div>
       <div class="tile"><h3>Yours to keep</h3><ul>
         <li>Rounds are saved on your own sim PC</li>
-        <li>GSPro's own files are only read, never changed</li></ul></div>
+        <li>Your sim software's own files are only read, never changed</li></ul></div>
     </div>
     <div class="tile"><h3>Where to share</h3><span>Tell us how it went, ask a question or share a fix on the <a class="plink" href="https://github.com/hunbelievable/sim-bay-companions/issues" target="_blank" rel="noopener">project page</a>.</span></div>
   </section>
@@ -348,10 +349,10 @@ function drawAll(){ paint(Object.keys(screens)); }
 /* ---------- words ---------- */
 var info = {
   score:["Scoreboard","Everyone checks scores, skins and stats from their seat, with the club and swing speed for each shot.","Ready from the start. A compatible launch monitor adds club details."],
-  tv:["Live TV picture","Friends watch every shot live, as it happens in GSPro, wind and lie panels included, with the scores underneath.","Uses a recent graphics card and a free video tool."],
+  tv:["Live TV picture","Friends watch every shot live, as it happens in the game, wind and lie panels included, with the scores underneath.","Uses a recent graphics card and a free video tool."],
   floor:["Floor projection","Everything for the shot at your feet: who is hitting, distance, lie, slope and wind.","Uses a projector aimed at the floor. A short calibration adds slope and wind."],
   remote:["Tablet remote","Touch the course map to aim. Find a hazard and the tablet switches to your relief options by itself.","Built on an iPad. Drag on this map to try it."],
-  gspro:["GSPro, as usual","Your game stays the same. The helpers sit beside it and follow what happens.","You already have this: GSPro 4 on a Windows PC."],
+  gspro:["Your sim, as usual","Your game stays the same. The helpers sit beside it and follow what happens.","You already have this: GSPro 4 on a Windows PC."],
   pc:["Your sim PC","It records each round, sends it to the other screens and offers it to your own add-ons through an API.","Runs on Python, which is free. An AI assistant can set it up with you."]
 };
 var order = ["score","tv","floor","remote","gspro","pc"], picked = "score";
@@ -385,7 +386,7 @@ try { scene3 = build(); } catch (e) {
 
 var hit = false, busy = false;
 
-/* touch to aim: a finger on the tablet's map moves the aim in GSPro, and so on the TV */
+/* touch to aim: a finger on the tablet's map moves the aim in the game, and so on the TV */
 function aimAt(x,y){
   aim.x = Math.max(MAP.x+24, Math.min(MAP.x+MAP.w-24, x)); aim.y = Math.max(MAP.y+24, Math.min(MAP.y+MAP.h-90, y)); aim.on = true;
   paint(["remote","gspro","tv"]);
@@ -393,7 +394,7 @@ function aimAt(x,y){
 function demo(){
   if (busy) return;
   busy = true; touched = true; pick("remote"); buttons(true);
-  $("said").textContent = "A finger on the tablet map moves your aim in GSPro, live.";
+  $("said").textContent = "A finger on the tablet map moves your aim in the game, live.";
   var path = [[150,128],[88,176],[214,168],[112,136]], i = 0;
   finger = {x:path[0][0], y:path[0][1]}; aimAt(finger.x, finger.y);
   (function leg(){
@@ -660,7 +661,7 @@ var add = [
   ["Tablet remote",["pc","tablet"],"You will check the course map lines up.","tablet remote"],
   ["Extensible API",["pc"],"Included in the basic setup. Build on it whenever you like.",null]
 ];
-var short = {pc:"a GSPro PC", tv:"a second screen", gpu:"a recent graphics card", projector:"a projector", tablet:"a tablet", monitor:"a compatible launch monitor"};
+var short = {pc:"a sim PC", tv:"a second screen", gpu:"a recent graphics card", projector:"a projector", tablet:"a tablet", monitor:"a compatible launch monitor"};
 var wanted = {};
 gear.forEach(function(g){
   var l = document.createElement("label");
@@ -683,7 +684,7 @@ function setup(){
   var mine = gear.filter(function(g){ return has[g[0]]; }).map(function(g){ return short[g[0]]; });
   $("request").value = chosen.length
     ? "Read SETUP.md and set this up with me. I have " + mine.join(", ") + ". I want: " + chosen.join(", ") + ". Start with the basic setup and prove it works, then add one thing at a time."
-    : "Tick the PC running GSPro to build your request.";
+    : "Tick the sim PC to build your request.";
   $("copy").disabled = !chosen.length; $("copied").textContent = "";
 }
 $("copy").onclick = function(){
